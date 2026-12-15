@@ -1,0 +1,64 @@
+{
+  "name": "dsh-policy-guard",
+  "version": "0.3.0",
+  "description": "Guard tool calls and run user event hooks in DeepSeek Harness, with policy packs, path rules, and audit logs.",
+  "type": "module",
+  "license": "MIT",
+  "author": "yinlb (yinlb3@foxmail.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yinlb3/dsh-policy-guard.git"
+  },
+  "homepage": "https://github.com/yinlb3/dsh-policy-guard#readme",
+  "bugs": {
+    "url": "https://github.com/yinlb3/dsh-policy-guard/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "guard",
+    "hooks",
+    "notifications",
+    "policy",
+    "security"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "config.js",
+    "events.js",
+    "rules.js",
+    "decision.js",
+    "paths.js",
+    "shell.js",
+    "patch.js",
+    "hooks.js",
+    "hook-directory.js",
+    "notify.js",
+    "audit.js",
+    "bin",
+    "examples",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README_cn.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  }
+}

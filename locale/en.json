@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Guard and hooks",
+    "description": "Runs user event hooks and reviews tool calls before DSH executes them. Policy scripts can allow, ask, or deny tool calls; observer scripts run on agent status, approval, user-question, and agent lifecycle events. Blocks hard deletion and destructive Git commands, uploads and publishes, package or environment changes, listeners and backdoors, system-level damage, non-read-only MCP calls, scheduled task changes, and writes outside the workspace or to protected safety assets. Supports a hot-reloaded hook directory, optional Windows notifications, a recycle-bin deletion flow, a MAINTENANCE gate, fail-closed errors, and an audit log. Matching is a tripwire, not a sandbox."
+  }
+}
