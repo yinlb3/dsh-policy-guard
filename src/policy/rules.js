@@ -153,6 +153,18 @@ export const MAINTENANCE_GATE_PACK = {
   hint: 'The MAINTENANCE gate is a user-only control file. It cannot be created or changed by the agent.',
 }
 
+export const BLOCKED_TOOL_PACK = {
+  id: 'blocked-tool',
+  label: 'blocked tool call',
+  labelZh: '受限工具调用',
+  hint: 'This tool is blocked by policy. The user can adjust the blockedTools list or open a maintenance gate.',
+}
+
+/**
+ * Tools blocked by default by the blocked-tool pack.
+ */
+export const DEFAULT_BLOCKED_TOOLS = Object.freeze(['skill'])
+
 function pattern(source) {
   return new RegExp(source, 'i')
 }
@@ -779,7 +791,7 @@ const PACKS = [
       raw(`${START}git\\b[^;&|]*?\\s+push(?:\\s|$)`),
       at('scp|pscp|sftp|ftp|winscp|psftp|rclone|azcopy'),
       raw(`${START}wget\\b[^;&|]*?\\s--post-(?:data|file)\\b`),
-      raw(`${START}(?:npm|yarn|pnpm)\\s+publish(?:\\s|$)`),
+      raw(`${START}(?:npm|yarn|pnpm)(?:\\.(?:cmd|exe|bat|com))?\\s+publish(?:\\s|$)`),
       raw(`${START}(?:twine\\s+upload|docker\\s+push|nuget\\s+push)(?:\\s|$)`),
       raw(`${START}gh\\s+(?:release\\s+upload|repo\\s+(?:create|delete))(?:\\s|$)`),
       raw(`${START}certutil\\b[^;&|]*?\\s-urlcache\\b`),
@@ -863,6 +875,7 @@ export const PACK_IDS = Object.freeze([
   PATH_BOUNDARY_PACK.id,
   PROTECTED_ASSET_PACK.id,
   MAINTENANCE_GATE_PACK.id,
+  BLOCKED_TOOL_PACK.id,
 ])
 
 function packHit(pack, detail) {

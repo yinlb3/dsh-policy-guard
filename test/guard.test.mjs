@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { apply } from '../index.js'
+import { apply } from '../src/index.js'
 
 const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-policy-guard-integration-'))
 let homeCounter = 0
@@ -249,14 +249,69 @@ test('the monotonic guard denies built-in policy when pre-execute was skipped', 
   )
 })
 
-test('the guard also works when no guard service was registered', async () => {
-  const plugin = setup({ withGuard: false })
-  assert.equal(plugin.guard, undefined)
+test('startup fails loudly when a required runtime interface is missing', () => {
+  assert.throws(
+    () => setup({ withGuard: false }),
+    /missing required interface\(s\):.*ctx\.tools\.guard/,
+  )
+})
+
+test('skill tool is denied by default and follows blockedTools config', async () => {
+  const plugin = setup()
   const denied = await invoke(
     plugin.listener,
-    execFor('pwsh', { command: 'git push origin main' }),
+    execFor('skill', { name: 'user-preferences' }),
   )
   assert.equal(denied.result.kind, 'deny')
+  assert.match(denied.result.reason, /blocked-tool/)
+  assert.equal(denied.result.info.code, 'DSH_POLICY_GUARD_DENIED')
+  assert.equal(denied.nextCalls, 0)
+  const guarded = plugin.guard(
+    execFor('skill', { name: 'user-preferences' }),
+  )
+  assert.match(guarded.reason, /blocked-tool/)
+
+  const allowed = setup({ config: { blockedTools: [] } })
+  const passed = await invoke(
+    allowed.listener,
+    execFor('skill', { name: 'user-preferences' }),
+  )
+  assert.equal(passed.nextCalls, 1)
+  assert.equal(allowed.guard(execFor('skill', { name: 'x' })), undefined)
+
+  const packDisabledPlugin = setup({
+    config: { disabledPacks: ['blocked-tool'] },
+  })
+  const packPassed = await invoke(
+    packDisabledPlugin.listener,
+    execFor('skill', { name: 'user-preferences' }),
+  )
+  assert.equal(packPassed.nextCalls, 1)
+
+  const invalid = setup({ config: { blockedTools: 'skill' } })
+  const failedClosed = await invoke(
+    invalid.listener,
+    execFor('read', { file_path: 'README.md' }),
+  )
+  assert.equal(failedClosed.result.info.code, 'DSH_POLICY_GUARD_CONFIG')
+})
+
+test('npm publish variants are blocked by upload-or-publish', async () => {
+  const plugin = setup()
+  for (const command of [
+    'npm publish',
+    'npm.cmd publish --access public',
+    'npm.exe publish',
+    'pnpm publish',
+  ]) {
+    const denied = await invoke(plugin.listener, execFor('pwsh', { command }))
+    assert.equal(denied.result.kind, 'deny', command)
+    assert.match(denied.result.reason, /upload-or-publish/, command)
+  }
+  for (const command of ['npm view dsh-policy-guard version', 'npm pack --dry-run']) {
+    const allowed = await invoke(plugin.listener, execFor('pwsh', { command }))
+    assert.equal(allowed.nextCalls, 1, command)
+  }
 })
 
 test('auto mode asks or denies from the session approval policy', async () => {

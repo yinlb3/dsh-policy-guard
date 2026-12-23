@@ -2,17 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
-import { normalizeConfig } from '../config.js'
+import { normalizeConfig } from '../src/config.js'
 import {
   compilePathGlob,
   createProtectedMatcher,
   isWithinRoot,
   temporaryRoots,
-} from '../paths.js'
+} from '../src/policy/paths.js'
 import {
   DEFAULT_MCP_READ_ONLY_PREFIXES,
   DEFAULT_SCHEDULE_READ_ONLY,
-} from '../rules.js'
+} from '../src/policy/rules.js'
 
 const home = path.join(os.tmpdir(), 'dsh-policy-guard-test-home')
 const dshHome = path.join(os.tmpdir(), 'dsh-policy-guard-test-dsh')

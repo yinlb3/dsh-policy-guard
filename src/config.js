@@ -6,11 +6,12 @@ import {
   defaultProtectedPaths,
   dshHomeDirectory,
   resolveConfigPath,
-} from './paths.js'
+} from './policy/paths.js'
 import {
   DEFAULT_MCP_READ_ONLY_PREFIXES,
+  DEFAULT_BLOCKED_TOOLS,
   DEFAULT_SCHEDULE_READ_ONLY,
-} from './rules.js'
+} from './policy/rules.js'
 import {
   DEFAULT_HOOK_EVENT,
   HOOK_EVENT_IDS,
@@ -320,6 +321,13 @@ export function normalizeConfig(rawConfig, {
     errors,
     (value) => value.toLowerCase(),
   )
+  const blockedTools = normalizeList(
+    source.blockedTools,
+    DEFAULT_BLOCKED_TOOLS,
+    'blockedTools',
+    errors,
+    (value) => value.toLowerCase(),
+  )
 
   let logPath = resolveConfigPath(
     path.join('dsh-policy-guard', 'audit.jsonl'),
@@ -369,6 +377,7 @@ export function normalizeConfig(rawConfig, {
     mcpReadOnlyPrefixes,
     mcpAllowedTools,
     scheduleReadOnlyTools,
+    blockedTools,
     logPath,
     logAllowed,
     errors,

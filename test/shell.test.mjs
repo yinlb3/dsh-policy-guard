@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
-import { analyzeShell, listShellCommands } from '../shell.js'
+import { analyzeShell, listShellCommands } from '../src/policy/shell.js'
 
 const projectRoot = path.join(os.tmpdir(), 'dsh-policy-guard-shell-project')
 const home = path.join(os.tmpdir(), 'dsh-policy-guard-shell-home')

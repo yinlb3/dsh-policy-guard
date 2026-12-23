@@ -17,20 +17,10 @@ test('package manifest exports and lists every runtime file', () => {
   assert.equal(manifest.type, 'module')
   assert.equal(manifest.license, 'MIT')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
-  assert.equal(typeof manifest.engines.dsh, 'string')
+  assert.equal('engines' in manifest, false)
+  assert.ok(manifest.files.includes('src'))
+  assert.ok(fs.existsSync(path.join(root, 'src', 'index.js')))
   for (const relative of [
-    'index.js',
-    'config.js',
-    'events.js',
-    'rules.js',
-    'decision.js',
-    'paths.js',
-    'shell.js',
-    'patch.js',
-    'hooks.js',
-    'hook-directory.js',
-    'notify.js',
-    'audit.js',
     'bin/recycle.ps1',
     'bin/recycle.sh',
     'bin/toast.ps1',
@@ -49,22 +39,13 @@ test('package manifest exports and lists every runtime file', () => {
       `missing ${relative}`,
     )
   }
-  assert.equal(manifest.exports['.'], './index.js')
+  assert.equal(manifest.exports['.'], './src/index.js')
   assert.equal(manifest.exports['./icon'], './icon.svg')
   assert.ok(manifest.files.includes('README_cn.md'))
   assert.ok(manifest.files.includes('LICENSE'))
   assert.ok(manifest.files.includes('bin'))
   assert.ok(manifest.files.includes('examples'))
-  for (const relative of [
-    'events.js',
-    'hook-directory.js',
-    'notify.js',
-  ]) {
-    assert.ok(
-      manifest.files.includes(relative),
-      `${relative} is missing from package.json files`,
-    )
-  }
+  assert.ok(manifest.files.includes('docs'))
 })
 
 test('locale metadata is valid and non-empty', () => {

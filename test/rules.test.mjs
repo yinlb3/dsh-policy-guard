@@ -7,8 +7,8 @@ import {
   classifyScheduledTool,
   isReadOnlyMcpTool,
   parseMcpToolName,
-} from '../rules.js'
-import { parsePatchTargets } from '../patch.js'
+} from '../src/policy/rules.js'
+import { parsePatchTargets } from '../src/policy/patch.js'
 
 function classify(command, { shell = 'pwsh', disabled = [] } = {}) {
   return classifyCommand(command, new Set(disabled), { shell })

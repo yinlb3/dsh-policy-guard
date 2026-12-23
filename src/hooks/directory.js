@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { compileHooks } from './config.js'
+import { compileHooks } from '../config.js'
 
 const MAX_HOOK_FILE_BYTES = 1024 * 1024
 

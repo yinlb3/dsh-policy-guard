@@ -4,6 +4,15 @@ const MAX_HOOK_REASON_CHARS = 600
 export const ACTION_GUIDANCE =
   'ACTION: choose a permitted alternative; if none exists, skip this step, record it under pending user confirmation in the final report, and continue. Do not request sandbox escalation or wait for the user.'
 
+export const CODES = Object.freeze({
+  denied: 'DSH_POLICY_GUARD_DENIED',
+  config: 'DSH_POLICY_GUARD_CONFIG',
+  failed: 'DSH_POLICY_GUARD_FAILED',
+  hookDenied: 'DSH_POLICY_GUARD_HOOK_DENIED',
+  hookFailed: 'DSH_POLICY_GUARD_HOOK_FAILED',
+  eventHookFailed: 'DSH_POLICY_GUARD_EVENT_HOOK_FAILED',
+})
+
 /**
  * Collapse whitespace and bound text used in prompts and logs.
  *

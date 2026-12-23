@@ -4,7 +4,7 @@ import {
   createToastNotifier,
   notificationLanguage,
   notificationTexts,
-} from '../notify.js'
+} from '../src/notify.js'
 
 test('selects localized notification messages', () => {
   assert.equal(notificationLanguage('zh-CN'), 'zh')
