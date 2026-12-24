@@ -183,9 +183,9 @@ The gate file is protected: guarded file writes, shell writes, and `apply_patch`
 
 ## Notifications
 
-Set `notifications: true` to enable optional built-in Windows notifications. It is off by default. When enabled, the plugin submits a Windows system toast notification for a root agent moving from `running` to `idle`, an approval request, or a user-question request.
+Desktop notifications are provided by the separate `policy-guard-notify` component row (`dsh-policy-guard/notify`), independent from the guard row (`policy-guard`). Enable the row to turn notifications on, or disable the row to turn them off without affecting the guard. Setting `enabled: false` in that row's `config` also disables toast delivery while the row is mounted.
 
-The idle message is sent once per running-to-idle transition and is skipped for subagent agents. Messages follow the system locale (`zh` or `en`). The helper is bundled at `bin/toast.ps1` and uses the Windows PowerShell toast application identity, so Windows may label the notification as Windows PowerShell. If the native toast path is unavailable or fails, the helper falls back to a non-blocking, always-on-top window. Built-in notifications require Windows. On other platforms, keep `notifications: false` and use an observer hook to call a platform-specific notifier.
+When active, the notification row submits a Windows system toast for a root agent moving from `running` to `idle` (seeded from the live agent registry), an approval request, or a user-question request. The idle message fires once per running-to-idle transition and is skipped for subagent agents. Messages follow the system locale (`zh` or `en`). The helper is bundled at `bin/toast.ps1` and uses the Windows PowerShell toast application identity, so Windows may label the notification as Windows PowerShell. If the native toast path is unavailable or fails, the helper falls back to a non-blocking, always-on-top window. Built-in notifications require Windows. On other platforms, disable the Notifications row and use an observer hook to call a platform-specific notifier.
 
 ## Audit logging and error codes
 

@@ -102,7 +102,7 @@ export function createEvaluator({ options, host }) {
   const tempRoots = temporaryRoots()
   const matcherCache = new Map()
   const rootsCache = new Map()
-  const evaluationCache = new WeakMap()
+  let evaluationCache = new WeakMap()
 
   function approvalPolicyOf(exec) {
     const approval = host.readService('approval')
@@ -217,6 +217,7 @@ export function createEvaluator({ options, host }) {
     const commandHit = classifyCommand(command, options.disabledPacks, {
       shell: dialect,
       commands: analysis.commands,
+      allowPackagePublish: options.allowPackagePublish === true,
     })
     let firstPathHit
     for (const write of analysis.writes) {
@@ -287,5 +288,10 @@ export function createEvaluator({ options, host }) {
     return entry
   }
 
-  return { actionForHit, entryFor }
+  function invalidateCaches() {
+    rootsCache.clear()
+    evaluationCache = new WeakMap()
+  }
+
+  return { actionForHit, entryFor, invalidateCaches }
 }

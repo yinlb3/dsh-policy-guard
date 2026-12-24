@@ -542,7 +542,7 @@ function uploadSequence(args, first, second) {
   return false
 }
 
-function detectUpload({ commands }) {
+function detectUpload({ commands, context }) {
   for (const command of commands) {
     const name = command.name
     const args = command.args
@@ -553,7 +553,11 @@ function detectUpload({ commands }) {
       continue
     }
     if (UPLOAD_COMMANDS.has(name)) return name
-    if (['npm', 'yarn', 'pnpm'].includes(name) && lowerArgs.includes('publish')) {
+    if (
+      ['npm', 'yarn', 'pnpm'].includes(name)
+      && context?.allowPackagePublish !== true
+      && lowerArgs.includes('publish')
+    ) {
       return `${name} publish`
     }
     if (name === 'twine' && lowerArgs.includes('upload')) return 'twine upload'
@@ -791,7 +795,6 @@ const PACKS = [
       raw(`${START}git\\b[^;&|]*?\\s+push(?:\\s|$)`),
       at('scp|pscp|sftp|ftp|winscp|psftp|rclone|azcopy'),
       raw(`${START}wget\\b[^;&|]*?\\s--post-(?:data|file)\\b`),
-      raw(`${START}(?:npm|yarn|pnpm)(?:\\.(?:cmd|exe|bat|com))?\\s+publish(?:\\s|$)`),
       raw(`${START}(?:twine\\s+upload|docker\\s+push|nuget\\s+push)(?:\\s|$)`),
       raw(`${START}gh\\s+(?:release\\s+upload|repo\\s+(?:create|delete))(?:\\s|$)`),
       raw(`${START}certutil\\b[^;&|]*?\\s-urlcache\\b`),
@@ -877,6 +880,22 @@ export const PACK_IDS = Object.freeze([
   MAINTENANCE_GATE_PACK.id,
   BLOCKED_TOOL_PACK.id,
 ])
+
+/**
+ * User-toggleable packs for the settings panel (maintenance gate stays always on).
+ */
+export const PACK_CATALOG = Object.freeze([
+  ...PACKS.filter((pack) => pack.id !== MAINTENANCE_GATE_PACK.id),
+  MCP_PACK,
+  SCHEDULE_PACK,
+  PATH_BOUNDARY_PACK,
+  PROTECTED_ASSET_PACK,
+  BLOCKED_TOOL_PACK,
+].map((pack) => Object.freeze({
+  id: pack.id,
+  label: pack.label,
+  labelZh: pack.labelZh,
+})))
 
 function packHit(pack, detail) {
   return {

@@ -2,7 +2,7 @@
 
 # dsh-policy-guard
 
-Guard tool calls and run user event hooks in DeepSeek Harness, with policy packs, path rules, and audit logs.
+Guard tool calls with policy packs and custom hooks, with an independent desktop notification component in DeepSeek Harness.
 
 [![DSH](https://img.shields.io/badge/DSH-plugin-blue.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -22,13 +22,24 @@ Guard tool calls and run user event hooks in DeepSeek Harness, with policy packs
 
 The plugin does not declare an `engines.dsh` range, so DSH does not disable it on version metadata alone. Startup checks required methods (`ctx.tools.guard`, `ctx.on`, `ctx.effect`, `ctx.get`) and refuses to load with an explicit error if any are missing. Interfaces and event payloads were verified against DSH `0.4.0-alpha.1`.
 
-Install `dsh-policy-guard` from npm via DSH's plugin manager, or select this repository directory under **Plugins** → **Add plugin**. Local directory installation links the directory, so keep it in place. No dependencies or build step. With the DSH CLI:
+Install `dsh-policy-guard` from npm via DSH's plugin manager, or select this repository directory under **Plugins** → **Add plugin**. Local directory installation links the directory, so keep it in place. No build step; the single runtime dependency (`@deepseek-ai/schemastery`) is installed automatically by the package manager. With the DSH CLI:
 
 ```sh
 dsh plugin --profile <profile> add ./dsh-policy-guard
 ```
 
-Fully quit the DSH Desktop app before running the CLI command; contributors can run `node --test`.
+Fully quit the DSH Desktop app before running the CLI command.
+
+This package inserts two independently toggleable component rows (**Plugins → Guard and notifications**): **Guard** (`policy-guard`, interception, hooks, settings, and audit) and **Notifications** (`policy-guard-notify`, desktop toasts only). Turn notifications on or off with the Notifications row switch; turn the guard on or off with the Guard row switch.
+
+Contributors run tests with dependencies installed:
+
+```sh
+npm ci
+npm test
+```
+
+`npm publish` runs the full test suite automatically via `prepublishOnly`. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Usage
 
@@ -36,14 +47,13 @@ Before each tool call, the plugin checks configuration validity, built-in packs,
 
 Default `mode` is `deny` (hard block with an `ACTION:` hint). With `mode: auto`, a built-in hit asks for approval when the session approval policy is `ask`, and denies otherwise. Configuration errors and the maintenance gate stay hard denials in both modes.
 
-Configure the row in the active profile's `cordis.patch.yml`:
+For common switches, open **Plugins → Guard and notifications → Settings** on the bundle detail page and click **Save**. For advanced fields (such as hooks), override the guard row `policy-guard` in the active profile's `cordis.patch.yml`:
 
 ```yaml
-- id: dsh-policy-guard
-  name: dsh-policy-guard
+- id: policy-guard
   config:
     mode: deny
-    notifications: true
+    allowPackagePublish: false
     hooks:
       - id: project-policy
         command: ['node', '<absolute-path-to-policy.mjs>']
@@ -78,7 +88,7 @@ Detailed matching rules, read-only prefixes, and the recycle helpers are in [doc
 | `hooks` | `[]` | Inline user hook definitions. |
 | `blockedTools` | `['skill']` | Tool names denied by the `blocked-tool` pack (`[]` allows all). |
 | `hooksDir` | `$DSH_HOME/dsh-policy-guard/hooks` | Hot-reloaded hook manifest directory, or `false`. |
-| `notifications` | `false` | Built-in Windows toast notifications (idle, approval, question). |
+| `allowPackagePublish` | `false` | Allow `npm`/`pnpm`/`yarn publish` while other `upload-or-publish` rules still apply. |
 | `protectedPaths` / `additionalProtectedPaths` | built-in list / `[]` | Replace / extend protected path patterns. |
 | `allowedWriteRoots` | `[]` | Extra writable roots; protected patterns still win. |
 | `allowTemp` | `true` | Allow writes under the platform temporary directory. |
@@ -86,6 +96,8 @@ Detailed matching rules, read-only prefixes, and the recycle helpers are in [doc
 | `mcpReadOnlyPrefixes` / `mcpAllowedTools` | read-only list / `[]` | MCP read-only prefixes / explicit allow patterns. |
 | `scheduleReadOnlyTools` | `['schedule_list', 'schedule_view']` | Schedule tools that stay read-only. |
 | `logPath` / `logAllowed` | `$DSH_HOME/dsh-policy-guard/audit.jsonl` / `false` | Audit file (or `false`) / also log allowed calls. |
+
+The common switches (`mode`, the `blockedTools` skill entry, `allowPackagePublish`, and the pack toggles) apply immediately after **Save** without restarting the guard. Desktop notifications belong to the separate **Notifications** row and are toggled by that row's switch (its `enabled` config also accepts `false`).
 
 Any invalid field (including malformed files in `hooksDir`) blocks tool calls with `DSH_POLICY_GUARD_CONFIG` until fixed or bypassed via a maintenance gate. Audit log fields, protected patterns, path rules, notifications, and maintenance gate details: [docs/reference.md](docs/reference.md).
 
@@ -110,7 +122,7 @@ MIT. See [LICENSE](LICENSE).
 
 | Status | Milestone |
 |---|---|
-| Completed | v0.4.0: version-independent loading without `engines.dsh`, startup runtime interface check, `src/` module layout, `skill` tool block, and corrected npm author metadata |
+| Completed | v0.4.0: version-independent loading without `engines.dsh`, independent Guard and Notifications rows, live settings panel with recent denials, startup interface check, `skill` block, and normalized package metadata |
 | Completed | v0.3.0: user event hooks, hot-reloaded hook directory, optional Windows notifications, and event-hook audit records |
 | Completed | v0.2.0: built-in packs, MCP and schedule restrictions, path and asset protection, custom policy hooks, maintenance gate, fail-closed handling, and audit log |
 | In Progress | None |

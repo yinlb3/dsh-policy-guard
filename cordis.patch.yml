@@ -1,3 +1,9 @@
 - insert:
-    - id: dsh-policy-guard
+    - id: policy-guard
+      name: dsh-policy-guard/guard
+    - id: policy-guard-notify
+      name: dsh-policy-guard/notify
+    - id: policy-guard-panel
       name: dsh-policy-guard
+      group: true
+      config: []

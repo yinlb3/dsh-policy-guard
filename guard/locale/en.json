@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Guard",
+    "description": "Guards tool calls with built-in policy packs, path and asset rules, and custom policy/event hooks. The panel above adjusts rule switches live and shows recent denials. Toggle the guard alone with its row switch without affecting notifications."
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "dsh-policy-guard",
   "version": "0.4.0",
-  "description": "Guard tool calls and run user event hooks in DeepSeek Harness, with policy packs, path rules, and audit logs.",
+  "description": "Guard tool calls with policy packs and custom hooks, with an independent desktop notification component in DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -16,6 +16,9 @@
   "bugs": {
     "url": "https://github.com/yinlb3/dsh-policy-guard/issues"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -27,28 +30,51 @@
     "security"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "prepublishOnly": "node --test"
   },
   "exports": {
     ".": "./src/index.js",
+    "./guard": "./src/guard-entry.js",
+    "./guard/locale/*.json": "./guard/locale/*.json",
+    "./guard/icon": "./icon.svg",
+    "./notify": "./src/notify-entry.js",
+    "./notify/locale/*.json": "./notify/locale/*.json",
+    "./notify/icon": "./notify/icon.svg",
+    "./client": "./src/client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
     "bin",
     "examples",
     "docs",
-    "cordis.patch.yml",
+    "guard",
+    "notify",
     "locale/*.json",
     "icon.svg",
+    "cordis.patch.yml",
     "README.md",
     "README_cn.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.2-alpha.3"
   }
 }

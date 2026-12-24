@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { apply } from '../src/index.js'
+import { apply } from '../src/guard-entry.js'
 
 const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-policy-guard-integration-'))
 let homeCounter = 0
@@ -998,7 +998,7 @@ test('registers observer events globally and waterfall taps ahead of answerers',
   })
 })
 
-test('observer hooks receive agent status payloads and notifications fire on idle', async () => {
+test('observer hooks receive agent status payloads while guard row stays silent', async () => {
   const outFile = path.join(tempBase, 'agent-status-payload.json')
   const script = writePayloadScript()
   const plugin = setup({
@@ -1018,7 +1018,7 @@ test('observer hooks receive agent status payloads and notifications fire on idl
   emitEvent(plugin, 'agent/status', { agent, status: 'running' })
   assert.deepEqual(plugin.notifications, [])
   emitEvent(plugin, 'agent/status', { agent, status: 'idle' })
-  assert.deepEqual(plugin.notifications, ['idle'])
+  assert.deepEqual(plugin.notifications, [])
 
   const payload = await waitFor(() => {
     if (!fs.existsSync(outFile)) return undefined
@@ -1036,38 +1036,6 @@ test('observer hooks receive agent status payloads and notifications fire on idl
     version: 1,
     project_root: plugin.workspace,
   })
-})
-
-test('idle notifications require a running transition and skip subagents', () => {
-  const unseeded = setup({
-    config: { notifications: true },
-  })
-  const idleAgent = fakeAgent({ id: 'unseeded', status: 'idle' })
-  emitEvent(unseeded, 'agent/status', { agent: idleAgent, status: 'idle' })
-  assert.deepEqual(unseeded.notifications, [])
-
-  const runningRoot = fakeAgent({ id: 'root', status: 'running' })
-  const seeded = setup({
-    config: { notifications: true },
-    agents: { list: () => [runningRoot] },
-  })
-  emitEvent(seeded, 'agent/status', { agent: runningRoot, status: 'idle' })
-  assert.deepEqual(seeded.notifications, ['idle'])
-
-  const runningSubagent = fakeAgent({
-    id: 'sub',
-    origin: 'subagent',
-    status: 'running',
-  })
-  const subagent = setup({
-    config: { notifications: true },
-    agents: { list: () => [runningSubagent] },
-  })
-  emitEvent(subagent, 'agent/status', {
-    agent: runningSubagent,
-    status: 'idle',
-  })
-  assert.deepEqual(subagent.notifications, [])
 })
 
 test('approval and user-question taps call next and run tagged observer hooks', async () => {
@@ -1115,7 +1083,7 @@ test('approval and user-question taps call next and run tagged observer hooks', 
   )
   assert.equal(approvalResult, approvalSnapshot)
   assert.equal(approvalNextCalls, 1)
-  assert.deepEqual(plugin.notifications, ['approval'])
+  assert.deepEqual(plugin.notifications, [])
 
   const approvalPayload = await waitFor(() => {
     if (!fs.existsSync(approvalFile)) return undefined
@@ -1152,7 +1120,7 @@ test('approval and user-question taps call next and run tagged observer hooks', 
   )
   assert.equal(questionResult, questionSnapshot)
   assert.equal(questionNextCalls, 1)
-  assert.deepEqual(plugin.notifications, ['approval', 'question'])
+  assert.deepEqual(plugin.notifications, [])
 
   const questionPayload = await waitFor(() => {
     if (!fs.existsSync(questionFile)) return undefined
@@ -1239,7 +1207,7 @@ test('observer hook failures are audited and never block the event', async () =>
   const agent = fakeAgent({ id: 'agent-fail', sessionId: 'session-fail' })
   emitEvent(plugin, 'agent/status', { agent, status: 'running' })
   emitEvent(plugin, 'agent/status', { agent, status: 'idle' })
-  assert.deepEqual(plugin.notifications, ['idle'])
+  assert.deepEqual(plugin.notifications, [])
   const entry = await waitFor(() => {
     const entries = readLog(logFile)
     return entries.find((item) => item.event === 'eventHook')

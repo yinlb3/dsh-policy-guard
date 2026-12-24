@@ -364,6 +364,15 @@ export function normalizeConfig(rawConfig, {
     }
   }
 
+  let allowPackagePublish = false
+  if (source.allowPackagePublish !== undefined) {
+    if (typeof source.allowPackagePublish === 'boolean') {
+      allowPackagePublish = source.allowPackagePublish
+    } else {
+      errors.push('allowPackagePublish must be a boolean')
+    }
+  }
+
   return {
     mode,
     disabledPacks,
@@ -374,6 +383,7 @@ export function normalizeConfig(rawConfig, {
     hooks,
     hooksDir,
     notifications,
+    allowPackagePublish,
     mcpReadOnlyPrefixes,
     mcpAllowedTools,
     scheduleReadOnlyTools,

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Notifications",
+    "description": "Handles desktop notifications only: sends system toasts when an agent turns idle, an approval request is waiting, or a user question is asked. Toggle independently with its row switch without affecting the guard."
+  }
+}

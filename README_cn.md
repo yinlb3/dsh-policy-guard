@@ -2,7 +2,7 @@
 
 # dsh-policy-guard
 
-在 DeepSeek Harness 中守卫工具调用并运行用户事件钩子，提供策略包、路径规则和审计日志。
+在 DeepSeek Harness 中守卫工具调用并提供独立桌面提醒：支持策略包、自定义钩子、实时设置面板与审计日志。
 
 [![DSH](https://img.shields.io/badge/DSH-plugin-blue.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -22,13 +22,24 @@
 
 本插件不声明 `engines.dsh` 范围，DSH 不会仅凭版本号停用插件。启动时会检查必需方法（`ctx.tools.guard`、`ctx.on`、`ctx.effect`、`ctx.get`），任一缺失即明确报错并拒绝加载。接口与事件负载已按 DSH `0.4.0-alpha.1` 核对。
 
-可通过 DSH 插件管理器从 npm 安装 `dsh-policy-guard`，或在 **Plugins** → **Add plugin** 中选中本仓库目录。本地目录安装会链接该目录，请保留目录位置。无依赖、无构建步骤。已装 DSH CLI 时也可执行：
+可通过 DSH 插件管理器从 npm 安装 `dsh-policy-guard`，或在 **Plugins** → **Add plugin** 中选中本仓库目录。本地目录安装会链接该目录，请保留目录位置。无需构建；唯一的运行时依赖（`@deepseek-ai/schemastery`）由包管理器自动安装。已装 DSH CLI 时也可执行：
 
 ```sh
 dsh plugin --profile <profile> add ./dsh-policy-guard
 ```
 
-使用 DSH Desktop 时请先完全退出再执行 CLI 命令；贡献者可运行 `node --test`。
+使用 DSH Desktop 时请先完全退出再执行 CLI 命令。
+
+本包包含两个可独立启停的组件行（在 **插件 → 守卫与提醒** 详情页的“包含的组件”中）：**守卫**（`policy-guard`，拦截、钩子、设置面板与审计）和**提醒**（`policy-guard-notify`，仅桌面通知）。桌面提醒用提醒行的右侧开关单独开关，守卫用守卫行的开关单独启停。
+
+贡献者安装依赖后运行测试：
+
+```sh
+npm ci
+npm test
+```
+
+执行 `npm publish` 时会通过 `prepublishOnly` 自动先跑完整测试。版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 用法
 
@@ -36,14 +47,13 @@ dsh plugin --profile <profile> add ./dsh-policy-guard
 
 默认 `mode` 为 `deny`（硬拒绝并附 `ACTION:` 提示）。`mode: auto` 下，若会话审批策略为 `ask`，内置命中请求批准，否则拒绝。配置错误和维护门在两种模式下都是硬拒绝。
 
-在生效 profile 的 `cordis.patch.yml` 中配置：
+常用开关直接在详情页的 **插件 → 守卫与提醒 → 设置** 面板中修改并保存。高级字段（如钩子）在生效 profile 的 `cordis.patch.yml` 中覆盖守卫行 `policy-guard`：
 
 ```yaml
-- id: dsh-policy-guard
-  name: dsh-policy-guard
+- id: policy-guard
   config:
     mode: deny
-    notifications: true
+    allowPackagePublish: false
     hooks:
       - id: project-policy
         command: ['node', '<absolute-path-to-policy.mjs>']
@@ -78,7 +88,7 @@ dsh plugin --profile <profile> add ./dsh-policy-guard
 | `hooks` | `[]` | 内联用户钩子定义。 |
 | `blockedTools` | `['skill']` | `blocked-tool` 包拒绝的工具名（设为 `[]` 放行）。 |
 | `hooksDir` | `$DSH_HOME/dsh-policy-guard/hooks` | 热加载钩子清单目录，或设为 `false` 关闭。 |
-| `notifications` | `false` | 内置 Windows Toast 通知（空闲、审批、提问）。 |
+| `allowPackagePublish` | `false` | 放行 `npm`/`pnpm`/`yarn` publish，其他上传发布规则仍生效。 |
 | `protectedPaths` / `additionalProtectedPaths` | 内置列表 / `[]` | 替换 / 追加受保护路径模式。 |
 | `allowedWriteRoots` | `[]` | 额外可写根；受保护模式仍优先。 |
 | `allowTemp` | `true` | 允许写入平台临时目录。 |
@@ -86,6 +96,8 @@ dsh plugin --profile <profile> add ./dsh-policy-guard
 | `mcpReadOnlyPrefixes` / `mcpAllowedTools` | 只读前缀列表 / `[]` | MCP 只读前缀 / 显式放行通配模式。 |
 | `scheduleReadOnlyTools` | `['schedule_list', 'schedule_view']` | 保持只读的计划任务工具名。 |
 | `logPath` / `logAllowed` | `$DSH_HOME/dsh-policy-guard/audit.jsonl` / `false` | 审计日志路径（或 `false`）/ 是否也记录放行调用。 |
+
+常用开关（`mode`、`blockedTools` 中的 `skill`、`allowPackagePublish` 和各策略包勾选）点击 **保存** 后立即热更新生效、无需重启守卫，面板同时展示最近拦截记录。桌面通知归属独立的 **提醒** 组件行，由该行右侧开关单独启停（其 `enabled` 配置也可设为 `false`）。
 
 任一字段非法（含 `hooksDir` 中格式错误的文件）都会使工具调用以 `DSH_POLICY_GUARD_CONFIG` 被拒绝，直到修正配置或打开维护门。审计字段、默认保护模式、路径规则、通知和维护门细节见英文参考 [docs/reference.md](docs/reference.md)。
 
@@ -110,7 +122,7 @@ MIT，见 [LICENSE](LICENSE)。
 
 | 状态 | 里程碑 |
 |---|---|
-| 已完成 | v0.4.0：移除 `engines.dsh` 版本锁定实现跨版本加载、启动运行时接口检查、重构为 `src/` 模块布局、默认禁止 `skill` 工具、修正 npm 作者元数据 |
+| 已完成 | v0.4.0：移除 `engines.dsh` 版本锁定、守卫与提醒拆分为独立组件行、实时设置面板与最近拦截记录、启动接口自检、默认禁止 `skill`、规范包元数据与发布门禁 |
 | 已完成 | v0.3.0：用户事件钩子、可热加载的钩子目录、可选 Windows 通知与观察钩子审计记录 |
 | 已完成 | v0.2.0：内置策略包、MCP 与定时任务限制、路径与资产保护、自定义策略脚本、维护门、失败关闭与审计日志 |
 | 进行中 | 无 |
